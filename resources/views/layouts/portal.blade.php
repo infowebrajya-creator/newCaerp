@@ -25,9 +25,9 @@
         </button>
         <div class="collapse navbar-collapse" id="portalNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1">
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('portal.dashboard') ? 'active fw-semibold text-primary' : '' }}" href="{{ route('portal.dashboard') }}">Overview</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('portal.profile') ? 'active fw-semibold text-primary' : '' }}" href="{{ route('portal.profile') }}">My Companies</a></li>
-                <li class="nav-item"><a class="nav-link {{ request()->routeIs('portal.documents') ? 'active fw-semibold text-primary' : '' }}" href="{{ route('portal.documents') }}">My Documents</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('portal.dashboard') ? 'active fw-medium text-dark' : '' }}" href="{{ route('portal.dashboard') }}">Overview</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('portal.profile') ? 'active fw-medium text-dark' : '' }}" href="{{ route('portal.profile') }}">My Companies</a></li>
+                <li class="nav-item"><a class="nav-link {{ request()->routeIs('portal.documents') ? 'active fw-medium text-dark' : '' }}" href="{{ route('portal.documents') }}">My Documents</a></li>
             </ul>
             <div class="d-flex align-items-center gap-3">
                 <span class="small text-muted">{{ $user->name }}</span>
@@ -42,13 +42,13 @@
 
 <main class="container py-4">
     @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm">
-            <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+        <div class="alert alert-success alert-dismissible fade show border">
+            <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
     @endif
     @if($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm">
+        <div class="alert alert-danger alert-dismissible fade show border">
             <ul class="mb-0 small">
                 @foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach
             </ul>

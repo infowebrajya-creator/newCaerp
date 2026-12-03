@@ -226,8 +226,8 @@ class CaPracticeWorkflowTest extends TestCase
         $this->post(route('billing.store'), [
             'invoice_number' => 'CA-INV-TEST-0099',
             'client_id' => $client->id,
-            'invoice_date' => '2026-11-11',
-            'due_date' => '2026-11-26',
+            'invoice_date' => now()->toDateString(),
+            'due_date' => now()->addDays(15)->toDateString(),
             'tax_mode' => 'cgst_sgst',
             'discount_amount' => 1000,
             'cgst_rate' => 9,
@@ -243,7 +243,7 @@ class CaPracticeWorkflowTest extends TestCase
         $this->assertEquals(11800.00, (float) $invoice->balance_amount);
 
         $this->post(route('billing.payments.store', $invoice), [
-            'payment_date' => '2026-11-11',
+            'payment_date' => now()->toDateString(),
             'amount' => 5000,
             'payment_mode' => 'upi',
             'reference_number' => 'UPI-998877',

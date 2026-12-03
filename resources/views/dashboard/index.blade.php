@@ -7,7 +7,7 @@
     <div>
         <div class="d-flex align-items-center gap-2">
             <h1 class="page-title mb-0">{{ $roleMeta['heading'] ?? 'Practice Overview' }}</h1>
-            <span class="badge text-bg-light border text-uppercase">{{ str_replace('_', ' ', auth()->user()->role) }}</span>
+            <span class="badge badge-soft-secondary">{{ ucwords(str_replace('_', ' ', auth()->user()->role)) }}</span>
         </div>
         <p class="page-subtitle mb-0">{{ $roleMeta['subheading'] ?? 'Real-time compliance, tax, audit, and practice health metrics.' }}</p>
     </div>
@@ -163,31 +163,31 @@
     </div>
 </div>
 
-<!-- Role-Tailored Charts -->
+<!-- Role-Tailored Charts (Primary visual hierarchy + secondary breakdowns) -->
 <div class="row g-3 mb-4">
     @if(!is_null($charts['monthly_revenue']))
-        <div class="col-lg-6">
+        <div class="col-lg-8">
             <div class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <span>Monthly Revenue vs Invoiced (6 Months)</span>
-                    <span class="badge text-bg-light">Billing</span>
+                    <span>Monthly Revenue (6 Months)</span>
+                    <span class="ca-mono text-muted" style="font-size: 0.75rem;">INR</span>
                 </div>
                 <div class="card-body">
-                    <canvas id="revenueChart" height="140"></canvas>
+                    <canvas id="revenueChart" height="120"></canvas>
                 </div>
             </div>
         </div>
     @endif
 
-    <div class="{{ is_null($charts['monthly_revenue']) ? 'col-lg-6' : 'col-lg-6' }}">
+    <div class="{{ is_null($charts['monthly_revenue']) ? 'col-lg-8' : 'col-lg-4' }}">
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <span>{{ $isEmployee ? 'My Compliance Completion Status' : 'Compliance Completion Status' }}</span>
-                <span class="badge text-bg-light">GST · ITR · TDS</span>
+                <span>{{ $isEmployee ? 'My Compliance Status' : 'Compliance Status' }}</span>
+                <span class="ca-mono text-muted" style="font-size: 0.75rem;">GST · ITR · TDS</span>
             </div>
             <div class="card-body d-flex align-items-center justify-content-center">
-                <div style="max-width: 300px; width: 100%;">
-                    <canvas id="complianceChart" height="220"></canvas>
+                <div style="width: 100%;">
+                    <canvas id="complianceChart" height="{{ is_null($charts['monthly_revenue']) ? '120' : '220' }}"></canvas>
                 </div>
             </div>
         </div>
@@ -197,11 +197,11 @@
         <div class="col-lg-6">
             <div class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <span>Client Growth Trend</span>
-                    <span class="badge text-bg-light">CRM</span>
+                    <span>Client Growth</span>
+                    <span class="ca-mono text-muted" style="font-size: 0.75rem;">CRM</span>
                 </div>
                 <div class="card-body">
-                    <canvas id="clientGrowthChart" height="140"></canvas>
+                    <canvas id="clientGrowthChart" height="120"></canvas>
                 </div>
             </div>
         </div>
@@ -212,10 +212,10 @@
             <div class="card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <span>Team Open Workload</span>
-                    <span class="badge text-bg-light">Staff</span>
+                    <span class="ca-mono text-muted" style="font-size: 0.75rem;">Staff</span>
                 </div>
                 <div class="card-body">
-                    <canvas id="workloadChart" height="140"></canvas>
+                    <canvas id="workloadChart" height="120"></canvas>
                 </div>
             </div>
         </div>
@@ -389,14 +389,14 @@
                                 </td>
                                 <td>{{ $deadline->client?->name ?? 'All Applicable Clients' }}</td>
                                 <td>
-                                    <span class="fw-medium">{{ $deadline->due_date->format('d M Y') }}</span>
+                                    <span class="ca-mono">{{ $deadline->due_date->format('d M Y') }}</span>
                                     <br><small class="text-muted">{{ $deadline->due_date->diffForHumans() }}</small>
                                 </td>
-                                <td><span class="badge text-bg-light border">{{ ucfirst($deadline->status) }}</span></td>
+                                <td><span class="badge badge-soft-secondary">{{ ucfirst($deadline->status) }}</span></td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center text-muted py-4">No upcoming compliance deadlines in the next 14 days.</td>
+                                <td colspan="4" class="text-center text-muted py-4">No upcoming compliance deadlines in the next 14 days</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -423,7 +423,7 @@
                         <small class="text-muted">{{ $activity->user?->name ?? 'System' }} · {{ ucfirst($activity->module) }}</small>
                     </div>
                 @empty
-                    <div class="list-group-item text-center text-muted py-4">No activity recorded yet.</div>
+                    <div class="list-group-item text-center text-muted py-4">No activity recorded yet</div>
                 @endforelse
             </div>
         </div>
@@ -434,6 +434,14 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
+    const gridColor = 'rgba(17, 24, 39, 0.06)';
+    const tickColor = '#6b7280';
+    const monoFont = { family: "'JetBrains Mono', ui-monospace, monospace", size: 11 };
+    const commonScales = {
+        x: { grid: { display: false }, ticks: { color: tickColor, font: monoFont } },
+        y: { grid: { color: gridColor }, border: { display: false }, ticks: { color: tickColor, font: monoFont } }
+    };
+
     const revenueCanvas = document.getElementById('revenueChart');
     if (revenueCanvas) {
         const revenueData = @json($charts['monthly_revenue']);
@@ -442,10 +450,10 @@
             data: {
                 labels: revenueData.labels,
                 datasets: [
-                    { label: 'Collected Revenue (₹)', data: revenueData.values, backgroundColor: 'rgba(13, 148, 136, 0.78)', borderColor: '#0d9488', borderWidth: 1.5, borderRadius: 6 }
+                    { label: 'Collected Revenue (₹)', data: revenueData.values, backgroundColor: '#1e3a5f', borderRadius: 4, barPercentage: 0.55 }
                 ]
             },
-            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            options: { responsive: true, scales: commonScales, plugins: { legend: { display: false } } }
         });
     }
 
@@ -455,11 +463,11 @@
         data: {
             labels: complianceData.labels,
             datasets: [
-                { label: 'Completed', data: complianceData.completed, backgroundColor: '#0d9488', borderRadius: 6 },
-                { label: 'Pending', data: complianceData.pending, backgroundColor: '#f59e0b', borderRadius: 6 }
+                { label: 'Completed', data: complianceData.completed, backgroundColor: '#1e3a5f', borderRadius: 4 },
+                { label: 'Pending', data: complianceData.pending, backgroundColor: '#cbd5e1', borderRadius: 4 }
             ]
         },
-        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        options: { responsive: true, scales: commonScales, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: tickColor } } } }
     });
 
     const growthCanvas = document.getElementById('clientGrowthChart');
@@ -472,13 +480,15 @@
                 datasets: [{
                     label: 'New Clients',
                     data: growthData.values,
-                    borderColor: '#0284c7',
-                    backgroundColor: 'rgba(2, 132, 199, 0.14)',
+                    borderColor: '#1e3a5f',
+                    backgroundColor: 'rgba(30, 58, 95, 0.08)',
+                    borderWidth: 2,
+                    pointRadius: 3,
                     fill: true,
-                    tension: 0.35
+                    tension: 0.25
                 }]
             },
-            options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+            options: { responsive: true, scales: commonScales, plugins: { legend: { display: false } } }
         });
     }
 
@@ -490,11 +500,11 @@
             data: {
                 labels: workloadData.labels,
                 datasets: [
-                    { label: 'Active Tasks', data: workloadData.active, backgroundColor: '#1e3a5f', borderRadius: 6 },
-                    { label: 'Completed Tasks', data: workloadData.completed, backgroundColor: '#0d9488', borderRadius: 6 }
+                    { label: 'Active', data: workloadData.active, backgroundColor: '#1e3a5f', borderRadius: 4 },
+                    { label: 'Completed', data: workloadData.completed, backgroundColor: '#cbd5e1', borderRadius: 4 }
                 ]
             },
-            options: { indexAxis: 'y', responsive: true, plugins: { legend: { position: 'bottom' } } }
+            options: { indexAxis: 'y', responsive: true, scales: commonScales, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, color: tickColor } } } }
         });
     }
 </script>

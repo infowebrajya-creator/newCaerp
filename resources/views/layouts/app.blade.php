@@ -46,9 +46,6 @@
     if ($user && $user->isAdminOrPartner()) {
         $navItems['Insights & Admin'][] = ['route' => 'settings.index', 'pattern' => 'settings.*', 'icon' => 'bi-sliders', 'label' => 'Settings & Audit Logs'];
     }
-    if ($user && $user->role === 'super_admin') {
-        $navItems['Insights & Admin'][] = ['route' => 'admin.licenses.index', 'pattern' => 'admin.licenses.*', 'icon' => 'bi-key-fill', 'label' => 'Vendor License Manager'];
-    }
 @endphp
 
 <div class="ca-shell">
@@ -94,11 +91,11 @@
         </div>
         <div class="offcanvas-body p-2">
             @foreach($navItems as $section => $items)
-                <div class="small text-uppercase fw-bold text-muted px-3 pt-3 pb-1" style="font-size: 0.68rem;">{{ $section }}</div>
+                <div class="small fw-medium text-muted px-3 pt-3 pb-1" style="font-size: 0.75rem;">{{ $section }}</div>
                 @foreach($items as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none {{ request()->routeIs($item['pattern']) ? 'bg-primary-subtle text-primary fw-semibold' : 'text-dark' }}">
-                        <i class="bi {{ $item['icon'] }}"></i>
+                       class="d-flex align-items-center gap-2 px-3 py-2 rounded text-decoration-none {{ request()->routeIs($item['pattern']) ? 'bg-light text-dark fw-medium' : 'text-secondary' }}">
+                        <i class="bi {{ $item['icon'] }} text-muted"></i>
                         <span>{{ $item['label'] }}</span>
                     </a>
                 @endforeach
@@ -116,7 +113,7 @@
                 <form action="{{ route('global.search') }}" method="GET" class="d-none d-sm-flex flex-grow-1" style="max-width: 420px;">
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-light border-end-0 text-muted"><i class="bi bi-search"></i></span>
-                        <input type="text" name="q" value="{{ request('q') }}" class="form-control bg-light border-start-0" placeholder="Search clients, PAN, GSTIN, invoices, tasks...">
+                        <input type="text" name="q" value="{{ request('q') }}" class="form-control bg-light border-start-0" placeholder="Search clients, PAN, GSTIN, invoices">
                     </div>
                 </form>
             </div>
@@ -128,13 +125,13 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                         @if($user && $user->isManagerOrAbove())
-                            <li><a class="dropdown-item" href="{{ route('clients.create') }}"><i class="bi bi-building-add me-2 text-primary"></i>New Client</a></li>
+                            <li><a class="dropdown-item" href="{{ route('clients.create') }}"><i class="bi bi-building-add me-2 text-muted"></i>New Client</a></li>
                         @endif
                         @if($user && $user->isAdminOrPartner())
-                            <li><a class="dropdown-item" href="{{ route('billing.create') }}"><i class="bi bi-receipt me-2 text-success"></i>New Invoice</a></li>
+                            <li><a class="dropdown-item" href="{{ route('billing.create') }}"><i class="bi bi-receipt me-2 text-muted"></i>New Invoice</a></li>
                         @endif
-                        <li><a class="dropdown-item" href="{{ route('tasks.index') }}"><i class="bi bi-check2-square me-2 text-info"></i>New Task</a></li>
-                        <li><a class="dropdown-item" href="{{ route('documents.index') }}"><i class="bi bi-file-earmark-arrow-up me-2 text-warning"></i>Request Document</a></li>
+                        <li><a class="dropdown-item" href="{{ route('tasks.index') }}"><i class="bi bi-check2-square me-2 text-muted"></i>New Task</a></li>
+                        <li><a class="dropdown-item" href="{{ route('documents.index') }}"><i class="bi bi-file-earmark-arrow-up me-2 text-muted"></i>Request Document</a></li>
                     </ul>
                 </div>
 
@@ -143,7 +140,7 @@
                     <button class="btn btn-sm btn-light border position-relative" data-bs-toggle="dropdown" aria-label="Notifications">
                         <i class="bi bi-bell"></i>
                         @if($unreadNotifications->count() > 0)
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.62rem;">
+                            <span class="position-absolute top-0 start-100 translate-middle ca-count-badge">
                                 {{ $unreadNotifications->count() }}
                             </span>
                         @endif
@@ -168,7 +165,7 @@
                                     </button>
                                 </form>
                             @empty
-                                <div class="p-3 text-center text-muted small">You are all caught up.</div>
+                                <div class="p-3 text-center text-muted small">You are all caught up</div>
                             @endforelse
                         </div>
                     </div>
@@ -201,20 +198,20 @@
         <!-- Page Body -->
         <main class="p-3 p-md-4 flex-grow-1">
             @if(session('success'))
-                <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
-                    <i class="bi bi-check-circle-fill me-2"></i>{{ session('success') }}
+                <div class="alert alert-success alert-dismissible fade show border" role="alert">
+                    <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
             @if(session('warning'))
-                <div class="alert alert-warning alert-dismissible fade show border-0 shadow-sm" role="alert">
-                    <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ session('warning') }}
+                <div class="alert alert-warning alert-dismissible fade show border" role="alert">
+                    <i class="bi bi-exclamation-triangle me-2"></i>{{ session('warning') }}
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             @endif
             @if($errors->any())
-                <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
-                    <div class="fw-semibold mb-1"><i class="bi bi-x-circle-fill me-2"></i>Please fix the following errors:</div>
+                <div class="alert alert-danger alert-dismissible fade show border" role="alert">
+                    <div class="fw-medium mb-1"><i class="bi bi-x-circle me-2"></i>Please fix the following errors:</div>
                     <ul class="mb-0 small">
                         @foreach($errors->all() as $error)
                             <li>{{ $error }}</li>
