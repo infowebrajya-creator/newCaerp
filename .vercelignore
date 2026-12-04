@@ -1,0 +1,6 @@
+/vendor
+/node_modules
+.env
+.env.production
+/database/database.sqlite
+/storage/logs/*.log
