@@ -161,7 +161,7 @@ class AuditController extends Controller
         ]);
 
         $file = $request->file('file');
-        $path = $file->store("audits/audit_{$audit->id}", 'local');
+        $path = $file->store("audits/audit_{$audit->id}", config('filesystems.default', 'local'));
 
         AuditWorkingPaper::create([
             'audit_id' => $audit->id,
@@ -183,9 +183,10 @@ class AuditController extends Controller
     {
         abort_unless($this->clientAccess->canAccessAudit($request->user(), $audit), 403);
         abort_unless((int) $paper->audit_id === (int) $audit->id, 404);
-        abort_unless(Storage::disk('local')->exists($paper->file_path), 404);
+        $disk = config('filesystems.default', 'local');
+        abort_unless(Storage::disk($disk)->exists($paper->file_path), 404);
 
-        return Storage::disk('local')->download($paper->file_path, $paper->original_filename);
+        return Storage::disk($disk)->download($paper->file_path, $paper->original_filename);
     }
 
     public function destroy(Request $request, Audit $audit): RedirectResponse

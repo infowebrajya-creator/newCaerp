@@ -21,7 +21,8 @@ class DocumentStorageService
         return DB::transaction(function () use ($document, $file, $uploadedBy, $notes) {
             $nextVersion = ((int) $document->current_version) + 1;
             $directory = "documents/client_{$document->client_id}";
-            $storedPath = $file->store($directory, 'local');
+            $disk = config('filesystems.default', 'local');
+            $storedPath = $file->store($directory, $disk);
 
             DocumentVersion::create([
                 'document_id' => $document->id,
@@ -61,9 +62,10 @@ class DocumentStorageService
         $path = $version?->file_path ?? $document->file_path;
         $filename = $version?->original_filename ?? $document->original_filename ?? 'document';
 
-        abort_unless($path && Storage::disk('local')->exists($path), 404, 'Stored file not found.');
+        $disk = config('filesystems.default', 'local');
+        abort_unless($path && Storage::disk($disk)->exists($path), 404, 'Stored file not found.');
 
-        return Storage::disk('local')->download($path, $filename);
+        return Storage::disk($disk)->download($path, $filename);
     }
 
     public function approve(Document $document, int $reviewerId): Document

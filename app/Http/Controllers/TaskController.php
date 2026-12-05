@@ -224,7 +224,7 @@ class TaskController extends Controller
         ]);
 
         $file = $request->file('file');
-        $path = $file->store("tasks/task_{$task->id}", 'local');
+        $path = $file->store("tasks/task_{$task->id}", config('filesystems.default', 'local'));
 
         TaskAttachment::create([
             'task_id' => $task->id,
@@ -249,9 +249,10 @@ class TaskController extends Controller
     {
         abort_unless($this->clientAccess->canAccessTask($request->user(), $task), 403);
         abort_unless((int) $attachment->task_id === (int) $task->id, 404);
-        abort_unless(Storage::disk('local')->exists($attachment->file_path), 404);
+        $disk = config('filesystems.default', 'local');
+        abort_unless(Storage::disk($disk)->exists($attachment->file_path), 404);
 
-        return Storage::disk('local')->download($attachment->file_path, $attachment->original_filename);
+        return Storage::disk($disk)->download($attachment->file_path, $attachment->original_filename);
     }
 
     public function destroy(Request $request, Task $task): RedirectResponse
