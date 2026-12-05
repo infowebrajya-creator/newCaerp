@@ -21,7 +21,7 @@
                 </p>
             </div>
 
-            @if(app()->environment('local'))
+            @if(config('app.demo_login_enabled'))
                 <div class="mt-4">
                     <div class="small fw-medium text-muted mb-2" style="font-size: 0.75rem;">Demo accounts</div>
                     <div class="d-grid gap-1">
@@ -79,7 +79,7 @@
         </div>
     </div>
 </div>
-@if(app()->environment('local'))
+@if(config('app.demo_login_enabled'))
 <script>
 document.querySelectorAll('.demo-fill-btn').forEach(btn => {
     btn.addEventListener('click', () => {

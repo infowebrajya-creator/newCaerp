@@ -28,6 +28,11 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'demo_login_enabled' => filter_var(
+        env('DEMO_LOGIN_ENABLED', env('APP_ENV', 'production') === 'local'),
+        FILTER_VALIDATE_BOOLEAN
+    ),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode
